@@ -106,7 +106,11 @@ export function attachAssistantApi(server, env) {
     }
 
     const context = body.context && typeof body.context === 'object'
-      ? { serviceId: String(body.context.serviceId || ''), offeringId: String(body.context.offeringId || '') }
+      ? {
+        serviceId: String(body.context.serviceId || ''),
+        offeringId: String(body.context.offeringId || ''),
+        intent: String(body.context.intent || '').slice(0, 48),
+      }
       : {}
     const local = answerLocally(prompt, context)
     const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })

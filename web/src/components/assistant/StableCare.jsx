@@ -40,6 +40,15 @@ export default function StableCare() {
   const prompts = useGemini ? DEMO_SCENARIOS.map((item) => item.prompt) : suggestionPrompts()
 
   useEffect(() => {
+    function open() {
+      setMenu(false)
+      setChat(true)
+    }
+    window.addEventListener('stablecare:open', open)
+    return () => window.removeEventListener('stablecare:open', open)
+  }, [])
+
+  useEffect(() => {
     if (!import.meta.env.DEV) return undefined
     fetch('/api/assistant/status')
       .then((response) => response.json())
@@ -105,8 +114,16 @@ export default function StableCare() {
     }
   }, [chat])
 
+  function applyTopic(result) {
+    setTopic((current) => ({
+      serviceId: result?.serviceId || current.serviceId,
+      offeringId: result?.serviceId ? (result.offeringId || '') : current.offeringId,
+      intent: result?.intent || current.intent,
+    }))
+  }
+
   function remember(result) {
-    if (result?.serviceId) setTopic({ serviceId: result.serviceId, offeringId: result.offeringId || '' })
+    applyTopic(result)
     setMessages((current) => [...current, {
       role: 'assistant',
       text: result.text,
@@ -142,7 +159,7 @@ export default function StableCare() {
       })
       if (!response.ok) throw new Error('fallback')
       const data = await response.json()
-      if (local.serviceId) setTopic({ serviceId: local.serviceId, offeringId: local.offeringId || '' })
+      applyTopic(local)
       setMessages((current) => [...current, {
         role: 'assistant',
         text: data.text,
@@ -161,7 +178,7 @@ export default function StableCare() {
 
   function resetChat() {
     setMessages([{ role: 'assistant', text: welcome, actions: [] }])
-    setTopic({ serviceId: '', offeringId: '' })
+    setTopic({ serviceId: '', offeringId: '', intent: '' })
     setDraft('')
     setQuick(false)
     setComposerActive(false)

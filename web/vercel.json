@@ -1,0 +1,14 @@
+{
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "^/about/?$", "dest": "/index.html" },
+    { "src": "^/services/?$", "dest": "/index.html" },
+    { "src": "^/services/(pharmacy|ultrasound|laboratory|kidney-centre|health-screening|medical-consultation|nursing)/?$", "dest": "/index.html" },
+    { "src": "^/facilities/?$", "dest": "/index.html" },
+    { "src": "^/community-impact/?$", "dest": "/index.html" },
+    { "src": "^/health-hub/?$", "dest": "/index.html" },
+    { "src": "^/health-hub/[a-z0-9-]+/?$", "dest": "/index.html" },
+    { "src": "^/contact/?$", "dest": "/index.html" },
+    { "src": "^(?!/assets/).+", "status": 404, "dest": "/index.html" }
+  ]
+}

@@ -1,7 +1,9 @@
 import { getService, services, site } from './site.js'
 import { waUrl } from './messages.js'
 
-const CLINICAL = /\b(diagnos\w*|dosage|doses?|mg\b|prescribe|should i take|what (medicine|drug|tablet)|my results?|interpret|am i sick|treatment plan|i have (pain|fever|diabetes|symptoms)|symptoms? of)\b/i
+const CLINICAL = /\b(diagnos\w*|dosage|doses?|mg\b|prescribe|should i take|what (medicine|drug|tablet)|my results?|interpret|treatment plan|symptoms? of)\b/i
+const EMERGENCY = /\b(chest pain|heart attack|stroke|can t breathe|cannot breathe|cant breathe|difficulty breathing|struggling to breathe|not breathing|short of breath|unconscious|unresponsive|seizure|overdose|suicidal|kill myself|severe bleeding|heavy bleeding|coughing blood|collapsed)\b/
+const SYMPTOM = /\b(headache|migraine|fever|cough|dizzy|dizziness|nausea|nauseous|vomit|vomiting|rash|unwell|sore|aching|ache|hurt|hurts|hurting|pain|painful|sick|bleeding|bleed|symptom|symptoms|swollen|swelling|diarrhoea|diarrhea|fatigue)\b/
 const PRICE = /\b(how much|price|prices|cost|costs|fee|fees|charge|charges|cedis|ghs|ghc)\b/i
 const FREE = /\bfree\b/i
 
@@ -369,6 +371,134 @@ function priceClarify() {
   })
 }
 
+function namesService(text) {
+  return /\b(ultrasound|scan|dialysis|kidney|renal|laboratory|lab|pharmacy|pharmacist|screening|consultation|doctor|nursing|nurse|thyroid|prostate|breast)\b/.test(text)
+}
+
+function hasTask(text) {
+  return namesService(text)
+    || PRICE.test(text)
+    || EMERGENCY.test(text)
+    || SYMPTOM.test(text)
+    || /\b(appointment|book|booking|schedule|reserve|where|located|location|address|hours|open|saturday|sunday|tomorrow|test|fee|fees|cost)\b/.test(text)
+}
+
+function socialIntent(text) {
+  if (hasTask(text)) return ''
+  if (/\b(bye|goodbye|see you|see ya|good night)\b/.test(text)) return 'farewell'
+  if (/\b(thanks|thank you|thx|cheers|appreciate it)\b/.test(text)) return 'gratitude'
+  if (/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening)\b/.test(text)) return 'greeting'
+  if (/^(who are you|what are you|introduce yourself|what is this|my name is)\b/.test(text)) return 'greeting'
+  if (/\b(how are you|hows it going|what s up|whats up|nice to meet you)\b/.test(text) || /^(ok|okay|cool|nice|great|lol|haha|hey there)$/.test(text)) return 'casual'
+  return ''
+}
+
+function wantsHuman(text) {
+  if (/\b(pharmacist|doctor|nurse|clinician)\b/.test(text)) return false
+  return /\b(real person|a human|talk to someone|speak to someone|speak to a person|talk to a person|talk to the team|speak to the team|receptionist|call the centre|call the center)\b/.test(text)
+}
+
+function teamHandoff(label) {
+  return [
+    whatsapp(label, 'Hello Stable Plus Healthcare,\n\nI would like to speak with a member of the team.\n\nThank you.'),
+    book('Request a consultation', 'medical-consultation'),
+    route('Contact', '/contact'),
+  ]
+}
+
+function emergencyReply() {
+  return pack({
+    intent: 'emergency',
+    text: 'This may need urgent care. Call 112 now, or go to the nearest emergency unit. StableCare cannot assess an emergency, and Stable Plus is not an emergency department.',
+    actions: [link('Call 112', 'tel:112')],
+  })
+}
+
+function symptomReply() {
+  return pack({
+    intent: 'symptom',
+    text: 'I’m sorry you’re dealing with that. I can’t tell you what it is or what to take. A pharmacist or the consultation team can speak with you.',
+    actions: [
+      book('Speak to a pharmacist', 'pharmacy'),
+      book('Request a consultation', 'medical-consultation'),
+      whatsapp('Talk to the team on WhatsApp', 'Hello Stable Plus Healthcare,\n\nI would like to speak with a member of the team.\n\nThank you.'),
+    ],
+  })
+}
+
+function humanReply() {
+  return pack({
+    intent: 'human',
+    text: 'I can point you to the team. This chat cannot transfer you. Call the centre or send a WhatsApp message, and a person will reply.',
+    actions: [
+      link('Call the centre', `tel:${site.phones.centre.tel}`),
+      whatsapp('Chat on WhatsApp', 'Hello Stable Plus Healthcare,\n\nI would like to speak with a member of the team.\n\nThank you.'),
+      route('Contact', '/contact'),
+    ],
+  })
+}
+
+function socialReply(intent) {
+  if (intent === 'farewell') {
+    return pack({
+      intent,
+      text: 'Goodbye. If you need the centre later, the contact page has the numbers and the map.',
+      actions: [route('Contact', '/contact')],
+    })
+  }
+  if (intent === 'gratitude') {
+    return pack({
+      intent,
+      text: 'You’re welcome. The team confirms any visit or fee on WhatsApp.',
+      actions: [],
+    })
+  }
+  if (intent === 'casual') {
+    return pack({
+      intent,
+      text: 'I’m doing well, thanks. When you’re ready, I can help with a visit, opening hours, or finding the centre.',
+      actions: [],
+    })
+  }
+  return pack({
+    intent: 'greeting',
+    text: 'Hello. I’m StableCare, the guide for Stable Plus Healthcare in Madina. I can help you ask about a visit or find the centre. I’m not a clinician.',
+    actions: [route('Our services', '/services')],
+  })
+}
+
+function appointmentClarify() {
+  return pack({
+    intent: 'appointment',
+    clarify: true,
+    text: 'I can open an appointment request. Which service is it for? Nothing is confirmed until the team replies.',
+    actions: [
+      book('Ultrasound', 'ultrasound'),
+      book('Laboratory', 'laboratory'),
+      route('All services', '/services'),
+    ],
+  })
+}
+
+function unknownReply(again) {
+  return pack({
+    intent: 'unknown',
+    text: again
+      ? 'Try the name of a service, or ask to speak with the team.'
+      : 'Tell me a bit more about what you need. I can help with a visit, opening hours, or finding the centre.',
+    actions: again
+      ? teamHandoff('Talk to the team on WhatsApp').slice(0, 2)
+      : [route('Our services', '/services')],
+  })
+}
+
+function tagged(result, text) {
+  if (!result?.serviceId) return result
+  if (PRICE.test(text)) return { ...result, intent: 'price' }
+  if (/\b(book|appointment|schedule|reserve)\b/.test(text)) return { ...result, intent: 'appointment' }
+  return result
+}
+
 function replyForService(service, offeringId, text, price) {
   if (!service) return null
   if (service.slug === 'ultrasound') return ultrasoundReply(text, offeringId, price)
@@ -394,23 +524,52 @@ export function answerLocally(input, context = {}) {
     })
   }
 
+  if (EMERGENCY.test(text)) return emergencyReply()
+
+  if (prior && /^(yes|yeah|yep|ok|okay|please|sure|that|that one|book it|book that|the same|same|go ahead)$/.test(text)) {
+    const follow = replyForService(prior, priorOffering, text, false)
+    if (follow) {
+      return {
+        ...follow,
+        intent: 'follow-up',
+        text: `I can open a ${offeringName(prior, priorOffering)} request. It is not confirmed until the team replies on WhatsApp.`,
+      }
+    }
+  }
+
+  if (prior && price && !namesService(text)) {
+    const follow = replyForService(prior, priorOffering, text, true)
+    if (follow) return { ...follow, intent: 'follow-up' }
+  }
+
+  if (prior && /\b(what about|how about)\b/.test(text) && /\b(it|that|saturday|sunday|hours|tomorrow|fee|price|cost)\b/.test(text)) {
+    if (/\b(fee|price|cost)\b/.test(text)) {
+      const follow = replyForService(prior, priorOffering, text, true)
+      if (follow) return { ...follow, intent: 'follow-up' }
+    }
+    return { ...visitReply(prior, priorOffering), intent: 'follow-up' }
+  }
+
+  const social = socialIntent(text)
+  if (social) return socialReply(social)
+
+  if (SYMPTOM.test(text)) return symptomReply()
+
+  if (wantsHuman(text)) return humanReply()
+
   if (CLINICAL.test(raw)) {
     return pack({
       intent: 'clinical',
       text: 'StableCare cannot diagnose a condition, recommend a medicine or dose, or interpret results. Please speak with a qualified clinician. The pharmacy and consultation teams at Stable Plus can take it from here.',
-      actions: [
-        book('Speak to a pharmacist', 'pharmacy'),
-        book('Request a consultation', 'medical-consultation'),
-        whatsapp('Talk to the team on WhatsApp', 'Hello Stable Plus Healthcare,\n\nI would like to speak with a member of the team.\n\nThank you.'),
-      ],
+      actions: teamHandoff('Talk to the team on WhatsApp'),
     })
   }
 
   const thyroid = /\bthyroid\b/.test(text)
   const scanWord = /\b(scan|scans|ultrasound|sonogram)\b/.test(text)
   const testWord = /\b(test|tests|blood|lab|laboratory)\b/.test(text)
-  if (thyroid && scanWord && !testWord) return ultrasoundReply(text, 'thyroid', price)
-  if (thyroid && testWord && !scanWord) return labReply(text, price)
+  if (thyroid && scanWord && !testWord) return tagged(ultrasoundReply(text, 'thyroid', price), text)
+  if (thyroid && testWord && !scanWord) return tagged(labReply(text, price), text)
   if (thyroid && !scanWord && !testWord) {
     return pack({
       intent: 'clarify-thyroid',
@@ -425,8 +584,8 @@ export function answerLocally(input, context = {}) {
 
   const kidney = /\b(kidney|renal)\b/.test(text)
   const dialysisWord = /\b(dialysis|haemodialysis|hemodialysis|kidney centre|kidney center|kidney care)\b/.test(text)
-  if (kidney && testWord && !dialysisWord) return labReply(text, price)
-  if (dialysisWord) return dialysisReply(price)
+  if (kidney && testWord && !dialysisWord) return tagged(labReply(text, price), text)
+  if (dialysisWord) return tagged(dialysisReply(price), text)
   if (kidney && !testWord) {
     return pack({
       intent: 'clarify-kidney',
@@ -440,21 +599,28 @@ export function answerLocally(input, context = {}) {
   }
 
   if (/\b(tomorrow|today|can i come|come in|walk in)\b/.test(text) && !scanWord) {
-    return visitReply(prior, priorOffering)
+    const reply = visitReply(prior, priorOffering)
+    return prior ? { ...reply, intent: 'follow-up' } : reply
   }
 
-  if (price && prior && !/\b(ultrasound|scan|dialysis|kidney|renal|laboratory|lab|pharmacy|pharmacist|screening|consultation|nursing|thyroid)\b/.test(text)) {
-    return replyForService(prior, priorOffering, text, true)
-  }
-
-  if (prior && /^(yes|yeah|yep|ok|okay|please|that|that one|book it|book that|the same|same|go ahead)$/.test(text)) {
-    const follow = replyForService(prior, priorOffering, text, false)
-    if (follow) {
-      return pack({
-        ...follow,
-        text: `I can open a ${offeringName(prior, priorOffering)} request. It is not confirmed until the team replies on WhatsApp. ${follow.text}`,
-      })
+  if (/\b(appointment|book|booking|schedule|reserve)\b/.test(text) && !namesService(text)) {
+    if (prior) {
+      const follow = replyForService(prior, priorOffering, text, false)
+      if (follow) return { ...follow, intent: 'follow-up' }
     }
+    return appointmentClarify()
+  }
+
+  if (/\btest\b/.test(text) && !namesService(text) && !scanWord && !/\bblood\b/.test(text)) {
+    return pack({
+      intent: 'clarify-test',
+      clarify: true,
+      text: 'A test could be a laboratory request or an ultrasound. Which one do you want to ask about?',
+      actions: [
+        book('Laboratory', 'laboratory'),
+        book('Ultrasound', 'ultrasound'),
+      ],
+    })
   }
 
   if (/\b(what (else|other)|what do you|what services|services do you|what can you|who are you|what do you guys)\b/.test(text)
@@ -469,11 +635,7 @@ export function answerLocally(input, context = {}) {
   const best = ranked[0]
   if (!best || best.score < 3) {
     if (price) return priceClarify()
-    return pack({
-      intent: 'unknown',
-      text: 'I can help with pharmacy, ultrasound, laboratory, kidney care, screening, opening hours and how to find the centre.',
-      actions: [route('Our services', '/services'), route('Contact', '/contact')],
-    })
+    return unknownReply(context.intent === 'unknown')
   }
 
   const id = best.intent.id
@@ -516,20 +678,16 @@ export function answerLocally(input, context = {}) {
     })
   }
 
-  if (id === 'screening' || (free && /screen|outreach|community/.test(text))) return screeningReply(free)
+  if (id === 'screening' || (free && /screen|outreach|community/.test(text))) return tagged(screeningReply(free), text)
 
-  if (id === 'ultrasound-ob' || id === 'ultrasound') return ultrasoundReply(text, scanOffering(text), price)
-  if (id === 'dialysis') return dialysisReply(price)
-  if (id === 'lab') return labReply(text, price)
+  if (id === 'ultrasound-ob' || id === 'ultrasound') return tagged(ultrasoundReply(text, scanOffering(text), price), text)
+  if (id === 'dialysis') return tagged(dialysisReply(price), text)
+  if (id === 'lab') return tagged(labReply(text, price), text)
 
   const direct = serviceReply(id, price)
-  if (direct) return direct
+  if (direct) return tagged(direct, text)
 
-  return pack({
-    intent: 'unknown',
-    text: 'I can help with the services, hours and location published for Stable Plus.',
-    actions: [route('Our services', '/services')],
-  })
+  return unknownReply(context.intent === 'unknown')
 }
 
 export function knowledgeBrief() {
@@ -547,6 +705,8 @@ export function knowledgeBrief() {
     'Thyroid ultrasound is a scan. A thyroid blood test is laboratory endocrinology. Ask which one if the visitor only says thyroid.',
     'A kidney test or renal function test is a laboratory clinical chemistry enquiry. Dialysis and the kidney centre are haemodialysis, not a blood test.',
     'Do not diagnose, recommend medicines or doses, interpret results, or give personalised treatment advice.',
+    'Greetings, thanks, and small talk are not service lists. Symptom messages get empathy and a human handoff, never a diagnosis.',
+    'Possible emergencies should be told to call 112 or go to the nearest emergency unit. Do not assess them.',
   ]
   for (const service of services) {
     lines.push(`${service.name}: ${service.intro} Offerings: ${service.offerings.map((item) => item.name).join(', ')}. Page: ${service.path}.`)
