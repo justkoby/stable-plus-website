@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react'
 import PageHero from '../components/common/PageHero'
 import EnquiryForm from '../components/booking/EnquiryForm'
 import { site } from '../../shared/site.js'
@@ -27,7 +28,7 @@ export default function Contact() {
             <a href={`tel:${site.phones.pharmacy.tel}`}>{site.phones.pharmacy.display}</a>
           </p>
           <p><b>WhatsApp</b><br />{site.whatsappDisplay}</p>
-          <p><a href={site.maps} target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a></p>
+          <p><a className="icon-link" href={site.maps} target="_blank" rel="noopener noreferrer"><MapPin aria-hidden="true" /> Open Google Maps</a></p>
           <button className="btn" type="button" onClick={() => openBooking({ serviceId: 'ultrasound' })}>Book an appointment</button>
         </div>
         <div>

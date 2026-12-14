@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react'
 import { site } from '../../../shared/site.js'
 
 export default function Footer() {
@@ -9,7 +10,7 @@ export default function Footer() {
           <div>
             <b>{site.place}</b>
             <p>{site.address}</p>
-            <a href={site.maps} target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a>
+            <a href={site.maps} target="_blank" rel="noopener noreferrer"><MapPin aria-hidden="true" /> Open Google Maps</a>
           </div>
           <div>
             <b>Healthcare centre</b>

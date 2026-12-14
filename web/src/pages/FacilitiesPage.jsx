@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { X } from 'lucide-react'
 import PageHero from '../components/common/PageHero'
 import { facilityGallery } from '../../shared/site.js'
 import { useTitle } from '../hooks/useTitle'
@@ -33,7 +34,7 @@ export default function FacilitiesPage() {
       </section>
       {active ? (
         <dialog open aria-label={active.label} style={{ width: 'min(860px, 94%)' }}>
-          <button id="close" type="button" aria-label="Close" onClick={() => setActive(null)}>×</button>
+          <button id="close" type="button" aria-label="Close" onClick={() => setActive(null)}><X /></button>
           <img src={active.image} alt={active.alt} style={{ width: '100%', maxHeight: '70vh', objectFit: 'cover' }} />
           <article>
             <h2>{active.label}</h2>

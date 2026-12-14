@@ -1,10 +1,10 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
-import { articles, communityGallery, facilitySlides, site } from '../../../shared/site.js'
+import { communityGallery, facilitySlides, publishedArticles } from '../../../shared/site.js'
 import { useBooking } from '../../context/BookingContext'
-import { InstagramIcon } from '../common/Icons'
+import { ArticleCard } from '../hub/HubMedia'
 
 export function UltrasoundBand() {
   const { openBooking } = useBooking()
@@ -72,7 +72,7 @@ export function Facilities() {
           {facilitySlides.map((room) => (
             <button key={room.label} type="button" onClick={() => openBooking({ serviceId: room.serviceId, image: room.image })}>
               <img src={room.image} alt={room.alt} />
-              <span>{room.label}<b>↗</b></span>
+              <span>{room.label}<ArrowUpRight aria-hidden="true" /></span>
             </button>
           ))}
         </div>
@@ -136,12 +136,6 @@ export function AboutBand() {
         <button className="btn" type="button" onClick={() => openBooking({ serviceId: 'medical-consultation' })}>
           Request a consultation <ArrowRight />
         </button>
-        <p className="posts">
-          <InstagramIcon />
-          {site.instagram.map((post) => (
-            <a key={post.href} target="_blank" rel="noopener noreferrer" href={post.href}>{post.label} ↗</a>
-          ))}
-        </p>
       </div>
       <img src="/assets/team.webp" alt="Stable Plus team at the pharmacy counter" />
     </section>
@@ -149,24 +143,22 @@ export function AboutBand() {
 }
 
 export function HealthHubPreview() {
+  const items = publishedArticles().slice(0, 3)
   return (
     <section id="health-hub-preview" style={{ background: '#f1f7fc', padding: '72px 0' }}>
       <div className="wrap">
         <small>Health hub</small>
         <div className="row">
-          <h2>Notes from the centre.</h2>
+          <h2>Knowledge for a healthier you.</h2>
           <Link to="/health-hub">View the hub <ArrowRight /></Link>
         </div>
-        <p className="draft">Draft — pending clinical review</p>
-        <div className="hub-list">
-          {articles.slice(0, 3).map((article) => (
-            <Link key={article.slug} to={`/health-hub/${article.slug}`}>
-              <img src={article.image} alt={article.alt} />
-              <h3>{article.title}</h3>
-              <p>{article.summary}</p>
-            </Link>
-          ))}
-        </div>
+        {items.length ? (
+          <div className="hub-list">
+            {items.map((article) => <ArticleCard key={article.slug} article={article} />)}
+          </div>
+        ) : (
+          <p>Education and media from the centre will appear here.</p>
+        )}
       </div>
     </section>
   )

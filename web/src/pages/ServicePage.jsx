@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
 import PageHero from '../components/common/PageHero'
 import { getService } from '../../shared/site.js'
 import { useTitle } from '../hooks/useTitle'
@@ -59,7 +59,7 @@ export default function ServicePage() {
         <div className="related">
           {service.related.map((slug) => {
             const related = getService(slug)
-            return <Link key={slug} to={related.path}>{related.name} <ArrowRight /></Link>
+            return <Link key={slug} className="icon-link" to={related.path}>{related.name} <ChevronRight aria-hidden="true" /></Link>
           })}
         </div>
       </section>

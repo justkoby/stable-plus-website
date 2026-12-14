@@ -105,7 +105,10 @@ export function attachAssistantApi(server, env) {
       return
     }
 
-    const local = answerLocally(prompt)
+    const context = body.context && typeof body.context === 'object'
+      ? { serviceId: String(body.context.serviceId || ''), offeringId: String(body.context.offeringId || '') }
+      : {}
+    const local = answerLocally(prompt, context)
     const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })
     try {
       const response = await Promise.race([
@@ -121,6 +124,7 @@ export function attachAssistantApi(server, env) {
               'Do not guarantee free services or confirm an appointment.',
               'If a fee or time is unknown, say the team confirms it on WhatsApp.',
               'Keep the answer under 120 words and suggest a practical next step. Write plain sentences only. Do not use markdown, asterisks or bullet symbols.',
+              `Guided topic for this turn: ${local.intent || 'general'}. Stay with that topic.`,
               '',
               knowledgeBrief(),
             ].join('\n'),

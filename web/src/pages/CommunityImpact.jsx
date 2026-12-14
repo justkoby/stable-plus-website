@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowUpRight, X } from 'lucide-react'
 import PageHero from '../components/common/PageHero'
 import EnquiryForm from '../components/booking/EnquiryForm'
-import { communityGallery, impactStats } from '../../shared/site.js'
+import { InstagramIcon } from '../components/common/Icons'
+import { communityGallery, impactStats, site } from '../../shared/site.js'
 import { useTitle } from '../hooks/useTitle'
 
 export default function CommunityImpact() {
@@ -48,6 +50,16 @@ export default function CommunityImpact() {
             </figure>
           ))}
         </div>
+        <div className="media-links">
+          <a className="icon-link" href={site.instagramProfile} target="_blank" rel="noopener noreferrer">
+            <InstagramIcon /> Stable Plus on Instagram <ArrowUpRight aria-hidden="true" />
+          </a>
+          {site.instagram.map((post, index) => (
+            <a key={post.href} className="icon-link" href={post.href} target="_blank" rel="noopener noreferrer" aria-label={`Open Instagram post ${index + 1}`}>
+              Open on Instagram <ArrowUpRight aria-hidden="true" />
+            </a>
+          ))}
+        </div>
       </section>
       <section className="wrap" style={{ padding: '40px 0 90px' }}>
         <div className="contact-grid">
@@ -61,7 +73,7 @@ export default function CommunityImpact() {
       </section>
       {active ? (
         <dialog open aria-label={active.label}>
-          <button id="close" type="button" aria-label="Close" onClick={() => setActive(null)}>×</button>
+          <button id="close" type="button" aria-label="Close" onClick={() => setActive(null)}><X /></button>
           <img src={active.image} alt={active.alt} style={{ width: '100%', height: 320, objectFit: 'cover' }} />
           <article><h2>{active.label}</h2><p>Previous outreach photograph.</p></article>
         </dialog>

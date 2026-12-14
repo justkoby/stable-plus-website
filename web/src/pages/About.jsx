@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import PageHero from '../components/common/PageHero'
-import { InstagramIcon } from '../components/common/Icons'
-import { site } from '../../shared/site.js'
 import { useTitle } from '../hooks/useTitle'
 import { useBooking } from '../context/BookingContext'
 
@@ -31,34 +29,14 @@ export default function About() {
           </button>
         </div>
       </section>
-      <section className="wrap" style={{ paddingBottom: 80 }}>
-        <small>Find us</small>
-        <h2>Visit, call or write.</h2>
-        <div className="foot" style={{ color: 'inherit' }}>
-          <div>
-            <b>{site.place}</b>
-            <p>{site.address}</p>
-            <a href={site.maps} target="_blank" rel="noopener noreferrer">Open Google Maps ↗</a>
-          </div>
-          <div>
-            <b>Healthcare centre</b>
-            <p>{site.hours.centre.join(' · ')}</p>
-            <a href={`tel:${site.phones.centre.tel}`}>{site.phones.centre.display}</a>
-          </div>
-          <div>
-            <b>Pharmacy</b>
-            <p>{site.hours.pharmacy.join(' · ')}</p>
-            <a href={`tel:${site.phones.pharmacy.tel}`}>{site.phones.pharmacy.display}</a>
-          </div>
+      <section className="wrap page-cta">
+        <small>Next</small>
+        <h2>See the centre, or get in touch.</h2>
+        <p>Photographs of the building are on the facilities page. The address, hours and a message for the team are on the contact page.</p>
+        <div className="related">
+          <Link className="btn" to="/facilities">Our facilities <ArrowRight /></Link>
+          <Link className="btn" to="/contact">Contact <ArrowRight /></Link>
         </div>
-        <p className="posts">
-          <InstagramIcon />
-          <a href={site.instagramProfile} target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-          {site.instagram.map((post) => (
-            <a key={post.href} href={post.href} target="_blank" rel="noopener noreferrer">{post.label} ↗</a>
-          ))}
-        </p>
-        <p><Link to="/facilities">See the facilities <ArrowRight /></Link></p>
       </section>
     </>
   )

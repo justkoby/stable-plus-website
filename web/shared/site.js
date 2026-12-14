@@ -361,6 +361,7 @@ export const communityGallery = [
 export const articles = [
   {
     slug: 'harmattan-at-the-pharmacy',
+    series: 'harmattan',
     category: 'Harmattan health tips',
     title: 'Harmattan season and the pharmacy',
     image: '/assets/shelf.webp',
@@ -440,6 +441,16 @@ export function getService(slug) {
   return services.find((service) => service.slug === slug)
 }
 
+export function publishedArticles() {
+  return articles.filter((article) => article.published === true)
+}
+
+export function harmattanEpisodes() {
+  return publishedArticles().filter((article) => article.series === 'harmattan')
+}
+
 export function getArticle(slug) {
-  return articles.find((article) => article.slug === slug)
+  const article = articles.find((item) => item.slug === slug)
+  if (!article || article.published !== true) return undefined
+  return article
 }

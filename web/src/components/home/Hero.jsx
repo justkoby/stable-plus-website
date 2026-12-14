@@ -82,7 +82,7 @@ export default function Hero() {
         </div>
         <div className="actions">
           <button className="btn" id="primary" type="button" onClick={() => openBooking({ serviceId: slide.serviceId, offeringId: slide.id === 'scan' ? 'obstetric' : slide.id === 'kidney' ? 'haemodialysis' : '' })}>
-            {slide.cta}{' \u00a0→'}
+            {slide.cta} <ArrowRight />
           </button>
           <a href="#visit"><MapPin /> Find us</a>
         </div>
