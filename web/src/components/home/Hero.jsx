@@ -76,7 +76,7 @@ export default function Hero() {
       </div>
       <div className="wrap copy">
         <div key={slide.id} className={reduce ? undefined : 'rise'} aria-live="polite">
-          <small id="tag">{slide.tag}</small>
+          {slide.tag ? <small id="tag">{slide.tag}</small> : null}
           <h1>{slide.title[0]}<br />{slide.title[1]}</h1>
           <p id="intro">{slide.intro}</p>
         </div>

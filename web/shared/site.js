@@ -51,7 +51,7 @@ export const heroSlides = [
     image: '/assets/building.webp',
     alt: 'Stable Plus Healthcare building in Madina',
     position: 'center 42%',
-    tag: 'Stable Plus Healthcare',
+    tag: '',
     title: ['Complete care,', 'close to home'],
     intro: 'Pharmacy, ultrasound, laboratory and kidney care under one roof in Madina, Accra.',
     cta: 'Book an ultrasound',
