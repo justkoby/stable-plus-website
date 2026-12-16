@@ -1,5 +1,6 @@
 export const site = {
   name: 'Stable Plus Healthcare',
+  legalName: 'Stable Plus Health Care Ltd',
   place: 'Madina, Accra',
   address: 'Star Oil Filling Station, near Ritz Hotel',
   maps: 'https://www.google.com/maps/search/?api=1&query=Stable+Plus+Healthcare+Kidney+Centre+Madina+Accra',
@@ -19,6 +20,25 @@ export const site = {
   ],
   instagramProfile: 'https://www.instagram.com/stableplushealthcare/',
 }
+
+/** Visit block shared by the homepage footer and the contact page. */
+export const visitColumns = [
+  {
+    title: site.place,
+    lines: [site.address],
+    map: site.maps,
+  },
+  {
+    title: 'Healthcare centre',
+    lines: site.hours.centre,
+    phone: site.phones.centre,
+  },
+  {
+    title: 'Pharmacy',
+    lines: site.hours.pharmacy,
+    phone: site.phones.pharmacy,
+  },
+]
 
 export const timePeriods = ['Morning', 'Afternoon', 'Late afternoon']
 
